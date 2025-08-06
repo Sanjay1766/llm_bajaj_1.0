@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LLM Document Q&A</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center p-4">
+  <div class="bg-white shadow-xl rounded-2xl p-8 max-w-xl w-full space-y-6">
+    <h1 class="text-2xl font-bold text-center text-gray-800">🤖 LLM Document Q&A</h1>
+
+    <!-- File Upload -->
+    <div>
+      <label class="block text-sm font-medium text-gray-700">📁 Upload Document (PDF/DOCX)</label>
+      <input id="fileInput" type="file" accept=".pdf,.docx" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"/>
+    </div>
+
+    <!-- Question Input -->
+    <div>
+      <label class="block text-sm font-medium text-gray-700">❓ Ask a Question</label>
+      <input id="questionInput" type="text" placeholder="Type your question..." class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"/>
+    </div>
+
+    <!-- Submit Button -->
+    <button id="submitBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg">
+      🔍 Ask the Document
+    </button>
+
+    <!-- Loading & Answer -->
+    <div id="responseBox" class="hidden bg-gray-100 p-4 rounded-lg text-gray-800 text-sm whitespace-pre-wrap"></div>
+    <div id="loadingBox" class="hidden text-blue-600 text-sm">⏳ Processing...</div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const questionInput = document.getElementById('questionInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const responseBox = document.getElementById('responseBox');
+    const loadingBox = document.getElementById('loadingBox');
+
+    submitBtn.addEventListener('click', async () => {
+      const file = fileInput.files[0];
+      const question = questionInput.value.trim();
+
+      if (!file || !question) {
+        alert("Please upload a document and enter a question.");
+        return;
+      }
+
+      // UI feedback
+      responseBox.classList.add('hidden');
+      loadingBox.classList.remove('hidden');
+      responseBox.textContent = '';
+
+      const formData = new FormData();
+      formData.append('document', file);
+      formData.append('question', question);
+
+      try {
+        const response = await fetch('/ask', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await response.json();
+        loadingBox.classList.add('hidden');
+
+        if (data.answer) {
+          responseBox.textContent = '✅ Gemini Answer:\n\n' + data.answer;
+        } else {
+          responseBox.textContent = '⚠️ No answer returned.';
+        }
+
+        responseBox.classList.remove('hidden');
+      } catch (err) {
+        loadingBox.classList.add('hidden');
+        responseBox.textContent = '❌ Error: ' + err.message;
+        responseBox.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
