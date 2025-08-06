@@ -1,0 +1,14 @@
+flask
+flask-cors
+python-docx
+pdfplumber
+sentence-transformers
+faiss-cpu
+torch
+transformers
+openai
+langchain
+pypdf
+tiktoken
+python-dotenv
+markdown
